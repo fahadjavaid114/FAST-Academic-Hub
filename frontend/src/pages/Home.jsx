@@ -123,8 +123,8 @@ const Home = () => {
     setStudentLoginError('');
 
     if (rollNo) {
-      if (!/^\d{2}[A-Z]-\d{4}$/i.test(rollNo.trim())) {
-        setStudentLoginError("Please enter a valid Roll No. format (e.g., 99F-0001)");
+      if (!/^99F-\d{4}$/i.test(rollNo.trim())) {
+        setStudentLoginError("Please enter a synthetic demo Roll No. (e.g., 99F-0001)");
         return;
       }
 
@@ -133,7 +133,8 @@ const Home = () => {
         const res = await axios.post(`${API}/auth/student/login`, { rollNo });
 
         // REVERTED: Do not navigate directly. Wait for student to click email link.
-        setStudentLoginMsg(`A login link has been emailed to ${res.data.sentTo}. Please check your inbox to access your dashboard.`);
+        const url = new URL(res.data.demoLink);
+        navigate(url.pathname + url.search);
         setRollNo('');
       } catch (err) {
         if (!err.response) {
