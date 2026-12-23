@@ -8,7 +8,7 @@ const marksSchema = new mongoose.Schema({
   rollNo: {
     type: String,
     required: true,
-    match: /^\d{2}[A-Z]-\d{4}$/, // e.g. 99F-0001
+    match: /^99F-\d{4}$/, // e.g. 99F-0001
   },
   studentName: {
     type: String,

@@ -22,6 +22,7 @@ const courseSchema = new mongoose.Schema({
     rollNo: {
       type: String,
       required: true,
+      match: /^99F-\d{4}$/
     },
     name: {
       type: String,

@@ -9,7 +9,7 @@ const teacherSchema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
-    match: /@.*example\.test$/, // Must end with example.test (basic validation)
+    match: /^[^@\s]+@example\.test$/i, // Must end with example.test (basic validation)
   },
   department: {
     type: String,
