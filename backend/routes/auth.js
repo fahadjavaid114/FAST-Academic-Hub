@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
+const {verifyPassword} = require('../utils/passwords');
 const Teacher = require('../models/Teacher');
 const Token = require('../models/Token');
 const { sendEmail } = require('../utils/mailer');
@@ -32,7 +33,7 @@ router.post('/teacher/login', async (req, res) => {
 
     const teacher = await Teacher.findOne({ email });
     if (!teacher) return res.status(401).json({ error: 'Invalid email. No teacher profile found.' });
-    if (teacher.password !== password) return res.status(401).json({ error: 'Incorrect password.' });
+    if (!verifyPassword(password, teacher.password)) return res.status(401).json({ error: 'Incorrect password.' });
 
     res.status(200).json({
       message: 'Login successful',

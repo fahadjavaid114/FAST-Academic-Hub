@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Teacher = require('../models/Teacher');
+const {hashPassword} = require('../utils/passwords');
 const { sendEmail } = require('../utils/mailer');
 
 // The fixed admin email
@@ -10,9 +11,10 @@ const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@example.test';
 router.post('/teachers', async (req, res) => {
   try {
     console.log('--- Teacher Creation Request Received ---');
-    console.log('Body:', req.body);
+
 
     const { fullName, email, department, password, adminEmail } = req.body;
+    if (typeof email !== 'string' || !/^[^@\s]+@example\.test$/i.test(email) || typeof password !== 'string' || password.length < 8 || password.length > 128) return res.status(400).json({error: 'Use a synthetic example.test email and an 8–128 character password.'});
 
     if (adminEmail !== ADMIN_EMAIL) {
       console.log('Auth check failed:', adminEmail, 'vs', ADMIN_EMAIL);
@@ -36,7 +38,7 @@ router.post('/teachers', async (req, res) => {
       fullName,
       email,
       department,
-      password
+      password: hashPassword(password)
     });
 
     console.log('Attempting to save to MongoDB...');
@@ -67,7 +69,7 @@ router.post('/teachers', async (req, res) => {
       // Still return success for teacher creation
     }
 
-    res.status(201).json({ message: 'Teacher created successfully and credentials emailed!', teacher: newTeacher });
+    res.status(201).json({ message: 'Teacher demo profile created. No email sent.', teacher: { _id: newTeacher._id, fullName, email, department } });
   } catch (error) {
     console.error('SERVER ERROR LOG:', error);
     res.status(500).json({ error: 'Database Error: ' + (error.message || 'Unknown error') });
@@ -77,7 +79,7 @@ router.post('/teachers', async (req, res) => {
 // Get all teachers
 router.get('/teachers', async (req, res) => {
   try {
-    const teachers = await Teacher.find().sort({ createdAt: -1 });
+    const teachers = await Teacher.find().select('-password').sort({ createdAt: -1 });
     res.status(200).json(teachers);
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch teachers' });
