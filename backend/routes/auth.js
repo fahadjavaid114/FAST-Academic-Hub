@@ -42,7 +42,7 @@ router.post('/teacher/login', async (req, res) => {
       fullName: teacher.fullName
     });
   } catch (error) {
-    console.error('Teacher login error:', error);
+    console.error('Teacher login failed.');
     res.status(500).json({ error: 'Internal server error during login.' });
   }
 });
@@ -105,7 +105,7 @@ router.post('/student/login', async (req, res) => {
       demoLink: magicLink
     });
   } catch (error) {
-    console.error('[AUTH ERROR] Student login:', error);
+    console.error('Student login failed.');
     res.status(500).json({ error: 'Could not create the local demo link.' });
   }
 });
@@ -134,7 +134,7 @@ router.post('/student/verify', async (req, res) => {
     
     res.status(200).json({ rollNo: tokenDoc.rollNo });
   } catch (err) {
-    console.error('[AUTH ERROR] Token verify logic failed:', err);
+    console.error('Token verification failed.');
     res.status(500).json({ error: 'Verification system error' });
   }
 });

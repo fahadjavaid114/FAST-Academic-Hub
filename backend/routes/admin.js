@@ -17,7 +17,7 @@ router.post('/teachers', async (req, res) => {
     if (typeof email !== 'string' || !/^[^@\s]+@example\.test$/i.test(email) || typeof password !== 'string' || password.length < 8 || password.length > 128) return res.status(400).json({error: 'Use a synthetic example.test email and an 8–128 character password.'});
 
     if (adminEmail !== ADMIN_EMAIL) {
-      console.log('Auth check failed:', adminEmail, 'vs', ADMIN_EMAIL);
+      console.log('Admin request rejected.');
       return res.status(403).json({ error: 'Unauthorized. Only admin can create teachers.' });
     }
 
@@ -71,8 +71,8 @@ router.post('/teachers', async (req, res) => {
 
     res.status(201).json({ message: 'Teacher demo profile created. No email sent.', teacher: { _id: newTeacher._id, fullName, email, department } });
   } catch (error) {
-    console.error('SERVER ERROR LOG:', error);
-    res.status(500).json({ error: 'Database Error: ' + (error.message || 'Unknown error') });
+    console.error('Teacher operation failed.');
+    res.status(500).json({ error: 'Could not create demo teacher.' });
   }
 });
 
