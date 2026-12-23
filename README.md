@@ -1,6 +1,6 @@
 # FAST Academic Hub
 
-FAST Academic Hub is a React and Node.js academic-portal prototype originally developed for the Web Technologies semester project by **Muhammad Numan Asghar, Muhammad Sohaib and Fahad Javaid**. It organizes class marks, student queries and teacher/course management through separate role-oriented dashboards. This recovered edition is a local educational demonstration, not an official university service.
+FAST Academic Hub is a React and Node.js academic-portal prototype originally developed for the Web Technologies semester project by **Muhammad Numan Asghar, [Muhammad Sohaib](https://github.com/muhammadsohaib902) and Fahad Javaid**. It organizes class marks, student queries and teacher/course management through separate role-oriented dashboards. This recovered edition is a local educational demonstration, not an official university service.
 
 **Original deployed demo:** [fast-academic-hub.vercel.app](https://fast-academic-hub.vercel.app/). This link points to the existing deployment; its revision has not been verified against this recovered repository.
 
