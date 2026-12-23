@@ -17,7 +17,7 @@ const AdminDashboard = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // The fixed admin login
-  const adminEmail = 'admin@example.test';
+  const adminEmail = sessionStorage.getItem('adminEmail');
 
   const fetchTeachers = async () => {
     try {
@@ -36,14 +36,14 @@ const AdminDashboard = () => {
     const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$';
     let pass = '';
     for(let i=0; i<10; i++) {
-       pass += chars.charAt(Math.floor(Math.random() * chars.length));
+       pass += chars.charAt(crypto.getRandomValues(new Uint32Array(1))[0] % chars.length);
     }
     setPassword(pass);
   };
 
   const handleCreateTeacher = async (e) => {
     e.preventDefault();
-    if (!email.includes('@example.test')) {
+    if (!/^[^@\s]+@example\.test$/i.test(email)) {
        setMessage('Teacher email must be a valid @example.test address.');
        return;
     }
@@ -58,13 +58,13 @@ const AdminDashboard = () => {
         password,
         adminEmail
       });
-      setMessage('Teacher profile created successfully! Please email them their credentials.');
+      setMessage('Demo teacher profile created. No email was sent.');
       setFullName('');
       setEmail('');
       setPassword('');
       fetchTeachers();
     } catch (err) {
-      console.error('FULL AXIOS ERROR:', err);
+      console.error('Teacher creation failed');
       const serverError = err.response?.data?.error;
       setMessage(serverError || 'Failed to reach server. Check browser console.');
     } finally {
