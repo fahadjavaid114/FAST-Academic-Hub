@@ -12,8 +12,8 @@ const tokenSchema = new mongoose.Schema({
   },
   createdAt: {
     type: Date,
-    default: Date.now
-    // expires: 7200, // Temporarily disabled for troubleshooting
+    default: Date.now,
+    expires: 7200
   }
 }, { collection: 'tokens' });
 

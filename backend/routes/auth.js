@@ -52,7 +52,7 @@ router.post('/teacher/login', async (req, res) => {
 router.post('/student/login', async (req, res) => {
   let { rollNo } = req.body;
   try {
-    if (!rollNo) return res.status(400).json({ error: 'Roll number is required.' });
+    if (typeof rollNo !== 'string' || !/^99F-\d{4}$/i.test(rollNo.trim())) return res.status(400).json({ error: 'Use a synthetic 99F-0001-style roll number.' });
     rollNo = rollNo.toUpperCase().trim();
     
     const digitsOnly = rollNo.replace(/\D/g, ''); 
@@ -65,9 +65,9 @@ router.post('/student/login', async (req, res) => {
     await Token.deleteMany({ rollNo });
     await new Token({ rollNo, token: secureToken }).save();
 
-    console.log(`[AUTH] New token created for ${rollNo}: ${secureToken}`);
+    
 
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    const frontendUrl = 'http://localhost:5173';
     const magicLink = `${frontendUrl}/student/dashboard?token=${secureToken}`;
 
     await sendEmail({
@@ -101,11 +101,11 @@ router.post('/student/login', async (req, res) => {
 
     res.status(200).json({ 
       message: 'Magic link sent successfully', 
-      sentTo: studentEmail
+      demoLink: magicLink
     });
   } catch (error) {
     console.error('[AUTH ERROR] Student login:', error);
-    res.status(500).json({ error: `Failed to send magic link: ${error.message}` });
+    res.status(500).json({ error: 'Could not create the local demo link.' });
   }
 });
 
@@ -115,23 +115,22 @@ router.post('/student/login', async (req, res) => {
 router.post('/student/verify', async (req, res) => {
   try {
     let { token } = req.body;
-    if (!token) return res.status(401).json({ error: 'No token provided' });
+    if (typeof token !== 'string' || !/^[a-f0-9]{64}$/.test(token.trim())) return res.status(401).json({ error: 'No token provided' });
     token = token.trim();
 
-    console.log(`[AUTH] Verifying Token (len=${token.length}): ${token}`);
+    
     
     // Explicitly find one
     const tokenDoc = await Token.findOne({ token: token });
     
-    if (!tokenDoc) {
-      console.warn(`[AUTH] TOKEN NOT FOUND in DB for: ${token}`);
+    if (!tokenDoc || Date.now() - new Date(tokenDoc.createdAt).getTime() > 7200000) {
+      
       // Log all tokens for debugging (careful with privacy, but useful for local fix)
-      const allTokens = await Token.find().limit(5);
-      console.log(`[DEBUG] Current DB Tokens count: ${await Token.countDocuments()}`);
+      
       return res.status(401).json({ error: 'Your login link is invalid or has expired. Please request a new one.' });
     }
 
-    console.log(`[AUTH] Token verified successfully for student: ${tokenDoc.rollNo}`);
+    
     res.status(200).json({ rollNo: tokenDoc.rollNo });
   } catch (err) {
     console.error('[AUTH ERROR] Token verify logic failed:', err);
