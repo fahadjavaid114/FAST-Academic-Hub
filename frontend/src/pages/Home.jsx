@@ -132,7 +132,7 @@ const Home = () => {
       try {
         const res = await axios.post(`${API}/auth/student/login`, { rollNo });
 
-        // REVERTED: Do not navigate directly. Wait for student to click email link.
+        // In the local demonstration, navigate to the generated link directly.
         const url = new URL(res.data.demoLink);
         navigate(url.pathname + url.search);
         setRollNo('');
@@ -140,7 +140,7 @@ const Home = () => {
         if (!err.response) {
           setStudentLoginError('Cannot connect to server. Please ensure the Backend Server is running...');
         } else {
-          const errorMsg = err.response?.data?.error || 'Failed to send magic link.';
+          const errorMsg = err.response?.data?.error || 'Failed to create demo login link.';
           const detailedMsg = err.response?.data?.details ? ` (${err.response.data.details})` : '';
           setStudentLoginError(errorMsg + detailedMsg);
         }
@@ -225,7 +225,7 @@ const Home = () => {
               </div>
               <div>
                 <h3 className="text-3xl font-bold font-outfit" style={{ marginBottom: '10px', letterSpacing: '-0.01em' }}>Student Access</h3>
-                <p className="text-muted" style={{ fontSize: '0.95rem', lineHeight: 1.5 }}>Securely enter the portal using a magic link sent to your registered edu account.</p>
+                <p className="text-muted" style={{ fontSize: '0.95rem', lineHeight: 1.5 }}>Open the isolated demonstration using a synthetic student ID. No email is sent.</p>
               </div>
 
               {studentLoginError && (
